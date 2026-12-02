@@ -56,6 +56,7 @@ function do_run_spineopt!(
     alternative,
     write_as_roll,
     resume_file_path,
+    skip_failed_windows=true,
 )
 	mc_scens = monte_carlo_scenarios(model=m.ext[:spineopt].instance, _strict=false)
 	_check_monte_carlo_scenarios(mc_scens)
@@ -95,7 +96,12 @@ function do_run_spineopt!(
 		end
 		optimize || return m
 		solve_model!(
-			m; log_level, update_names, output_suffix=scen_id, log_prefix="Monte Carlo scenario $k $scen_id - ",
+			m;
+			log_level,
+			update_names,
+			output_suffix=scen_id,
+			log_prefix="Monte Carlo scenario $k $scen_id - ",
+			skip_failed_windows,
         ) || @warn "Monte Carlo scenario $scen_id failed to solve, moving on..."
     	write_report(m, url_out; alternative, log_level)
         _clear_results!(m)

@@ -50,6 +50,9 @@ A new Spine database is created at `url_out` if one doesn't exist.
 - `resume_file_path::String=nothing`: only relevant in rolling horizon optimisations with `write_as_roll` greater or
    equal than one. If the file at given path contains resume data from a previous run, start the run from that point.
    Also, save resume data to that same file as the model rolls and results are written to the output database.
+- `skip_failed_windows::Bool=true`: in rolling horizon optimisations, whether a window that fails to solve (e.g.
+   infeasible) is skipped, leaving a gap in the results, and the run carries on. If `false`, the run stops at the
+   first window that fails, reporting the conflicting constraints if the solver can identify them.
 
 # Example
 
@@ -99,6 +102,7 @@ function run_spineopt(
     write_as_roll=0,
     log_file_path=nothing,
     resume_file_path=nothing,
+    skip_failed_windows=true,
 )
     _log_to_file(log_file_path) do
         _run_spineopt(
@@ -119,6 +123,7 @@ function run_spineopt(
             alternative=alternative,
             write_as_roll=write_as_roll,
             resume_file_path=resume_file_path,
+            skip_failed_windows=skip_failed_windows,
         )
     end
 end
@@ -368,6 +373,7 @@ A new Spine database is created at `url_out` if one doesn't exist.
 - `write_as_roll`
 - `log_file_path`
 - `resume_file_path`
+- `skip_failed_windows`
 
 See [run_spineopt](@ref) for the description of the keyword arguments.
 """
@@ -380,6 +386,7 @@ function run_spineopt!(
     alternative="",
     write_as_roll=0,
     resume_file_path=nothing,
+    skip_failed_windows=true,
 )
     # NOTE: invokelatest ensures that solver modules are available to use by JuMP
     Base.invokelatest(        
@@ -393,6 +400,7 @@ function run_spineopt!(
         alternative=alternative,
         write_as_roll=write_as_roll,
         resume_file_path=resume_file_path,
+        skip_failed_windows=skip_failed_windows,
     )
 end
 

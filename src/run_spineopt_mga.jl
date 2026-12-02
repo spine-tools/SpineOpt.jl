@@ -31,6 +31,7 @@ function do_run_spineopt!(
     alternative,
     write_as_roll,
     resume_file_path,
+    skip_failed_windows=true,
 )
     outputs = Dict()
     mga_iteration_count = 0
@@ -41,6 +42,7 @@ function do_run_spineopt!(
         log_level=log_level,
         update_names=update_names,
         output_suffix=_add_mga_iteration(mga_iteration_count),
+        skip_failed_windows=skip_failed_windows,
     )
     mga_iteration_count += 1
     add_mga_objective_constraint!(m)
@@ -74,6 +76,7 @@ function do_run_spineopt!(
             log_level=log_level,
             update_names=update_names,
             output_suffix=_add_mga_iteration(mga_iteration_count),
+            skip_failed_windows=skip_failed_windows,
         ) || break
         save_mga_objective_values!(m)
         # TODO: needs to clean outputs?

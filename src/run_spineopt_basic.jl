@@ -28,11 +28,12 @@ function do_run_spineopt!(
     alternative,
     write_as_roll,
     resume_file_path,
+    skip_failed_windows=true,
 )
     build_model!(m; log_level)
     optimize || return m
     try
-        solve_model!(m; log_level, update_names, write_as_roll, resume_file_path)
+        solve_model!(m; log_level, update_names, write_as_roll, resume_file_path, skip_failed_windows)
         if write_as_roll > 0
             _write_intermediate_results(m)
         else
@@ -454,6 +455,8 @@ Solve given SpineOpt model and save outputs.
 - `calculate_duals::Bool=false`: whether or not to calculate duals after the model solve.
 - `output_suffix::NamedTuple=(;)`: to add to the outputs.
 - `log_prefix::String`="": to prepend to log messages.
+- `skip_failed_windows::Bool=true`: whether a window that fails to solve is skipped (leaving a gap in the results)
+   rather than stopping the run.
 """
 function solve_model!(
     m;
@@ -463,6 +466,7 @@ function solve_model!(
     resume_file_path=nothing,
     output_suffix=(;),
     log_prefix="",
+    skip_failed_windows=true,
 )
     m_mp = master_model(m)
     calculate_duals = any(
@@ -471,7 +475,15 @@ function solve_model!(
     if m_mp === nothing
         # Standard solution method
         _do_solve_multi_stage_model!(
-            m; log_level, update_names, write_as_roll, resume_file_path, output_suffix, log_prefix, calculate_duals
+            m;
+            log_level,
+            update_names,
+            write_as_roll,
+            resume_file_path,
+            output_suffix,
+            log_prefix,
+            calculate_duals,
+            skip_failed_windows,
         )
     else
         # Benders solution method
@@ -501,6 +513,7 @@ function solve_model!(
                 update_names,
                 calculate_duals=true,
                 log_prefix="$(log_prefix)Benders iteration $j $(_current_solution_string(m_mp)) - ",
+                skip_failed_windows,
                 extra_kwargs...,
             ) || return false
             @timelog log_level 2 "Computing benders gap..." save_mp_objective_bounds_and_gap!(m_mp, m)
@@ -551,6 +564,7 @@ function _do_solve_multi_stage_model!(
     log_prefix="",
     calculate_duals=false,
     save_outputs=true,
+    skip_failed_windows=true,
 )
     _solve_stage_models!(m; log_level, log_prefix) || return false
     _do_solve_model!(
@@ -563,7 +577,7 @@ function _do_solve_multi_stage_model!(
         log_prefix,
         calculate_duals,
         save_outputs,
-        skip_failed_windows=true,
+        skip_failed_windows,
     )
 end
 

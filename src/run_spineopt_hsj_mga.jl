@@ -29,8 +29,11 @@ function do_run_spineopt!(
     alternative,
     write_as_roll,
     resume_file_path,
+    skip_failed_windows=true,
 )
-    return generic_run_mga!(m, url_out, Val(:hsj_mga_algorithm), log_level, update_names, alternative)
+    return generic_run_mga!(
+        m, url_out, Val(:hsj_mga_algorithm), log_level, update_names, alternative; skip_failed_windows
+    )
 end
 
 function do_run_spineopt!(
@@ -43,15 +46,20 @@ function do_run_spineopt!(
     alternative,
     write_as_roll,
     resume_file_path,
+    skip_failed_windows=true,
 )
-    return generic_run_mga!(m, url_out, Val(:fuzzy_mga_algorithm), log_level, update_names, alternative)
+    return generic_run_mga!(
+        m, url_out, Val(:fuzzy_mga_algorithm), log_level, update_names, alternative; skip_failed_windows
+    )
 end
 
 "Bridges are required for MGA algorithm"
 needs_bridges(::Val{:hsj_mga_algorithm}) = true
 needs_bridges(::Val{:fuzzy_mga_algorithm}) = true
 
-function generic_run_mga!(m::Model, url_out, algorithm_type::Val, log_level, update_names, alternative)
+function generic_run_mga!(
+    m::Model, url_out, algorithm_type::Val, log_level, update_names, alternative; skip_failed_windows=true
+)
     instance = m.ext[:spineopt].instance 
     mga_iteration = ObjectClass(:mga_iteration, [])
     build_model!(m; log_level)
@@ -67,6 +75,7 @@ function generic_run_mga!(m::Model, url_out, algorithm_type::Val, log_level, upd
                 log_level=log_level,
                 update_names=update_names,
                 output_suffix=_add_mga_iteration(iteration, mga_iteration),
+                skip_failed_windows=skip_failed_windows,
             ) && primal_status(m) == FEASIBLE_POINT,
     )
     write_report(m, url_out; alternative=alternative, log_level=log_level)

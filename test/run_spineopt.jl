@@ -517,6 +517,49 @@ function _test_unfeasible()
     end
 end
 
+function _test_skip_failed_windows()
+    @testset "skip_failed_windows" begin
+        url_in, url_out, file_path_out = _test_run_spineopt_setup()
+        index = Dict("start" => "2000-01-01T00:00:00", "resolution" => "1 hour")
+        demand_data = [2 * k for k in 1:24]
+        demand = Dict("type" => "time_series", "data" => demand_data, "index" => index)
+        # Hour 6 can't meet its demand, so its window is infeasible.
+        capacity_data = [k == 6 ? d - 1 : d for (k, d) in enumerate(demand_data)]
+        unit_capacity = Dict("type" => "time_series", "data" => capacity_data, "index" => index)
+        object_parameter_values = [
+            ["node", "node_b", "demand", demand],
+            ["model", "instance", "roll_forward", Dict("type" => "duration", "data" => "1h")],
+        ]
+        relationship_parameter_values = [["unit__to_node", ["unit_ab", "node_b"], "unit_capacity", unit_capacity]]
+        SpineInterface.import_data(
+            url_in;
+            object_parameter_values=object_parameter_values,
+            relationship_parameter_values=relationship_parameter_values,
+        )
+        flow_key() = (
+            report=Y.report(:report_x),
+            unit=Y.unit(:unit_ab),
+            node=Y.node(:node_b),
+            direction=Y.direction(:to_node),
+            stochastic_scenario=Y.stochastic_scenario(:parent),
+        )
+        hour(k) = TimeSlice(DateTime(2000, 1, 1, k - 1), DateTime(2000, 1, 1, k - 1) + Hour(1))
+        @testset "skipped by default" begin
+            run_spineopt(url_in, url_out; log_level=0)
+            using_spinedb(url_out, Y)
+            @test Y.unit_flow(; flow_key()..., t=hour(5)) == demand_data[5]
+            @test Y.unit_flow(; flow_key()..., t=hour(24)) == demand_data[24]
+        end
+        @testset "stops when false" begin
+            rm(file_path_out; force=true)
+            run_spineopt(url_in, url_out; log_level=0, skip_failed_windows=false)
+            using_spinedb(url_out, Y)
+            @test Y.unit_flow(; flow_key()..., t=hour(5)) == demand_data[5]
+            @test isnan(Y.unit_flow(; flow_key()..., t=hour(7)))  # the run stopped at hour 6
+        end
+    end
+end
+
 function _test_unknown_output()
     @testset "unknown output" begin
         url_in, url_out, file_path_out = _test_run_spineopt_setup()
@@ -1088,6 +1131,7 @@ end
     _test_dont_overwrite_results_on_rolling()
     _test_history_not_saved_in_outputs()
     _test_unfeasible()
+    _test_skip_failed_windows()
     _test_unknown_output()
     _test_write_inputs()
     _test_write_inputs_overlapping_temporal_blocks()
