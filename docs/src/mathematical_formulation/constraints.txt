@@ -232,7 +232,7 @@ For further explanation on setting up a database for nodal lossless DC power flo
 
 ### [Radial AC power flows](@id radial-AC-flows-math)
 
-There are three implementations of the radial AC power flow model. Two of these are based on second-order conic programming (SOCP) relaxation of an alternative formulation of the optimal power flow problem, as presented in [Kocuk et al. Strong SOCP relaxations for the optimal power flow problem](https://doi.org/10.1287/opre.2016.1489). Connections are considered as power lines where as electrical buses are represented by nodes. A new [physics\_type](@ref) is introduced which must be used to activate the optimal AC power flow. The formulation works for radial grids, as looped grids would make the problem non-convex.
+There are three implementations of the radial AC power flow model. Two of these are based on second-order conic programming (SOCP) relaxation of an alternative formulation of the optimal power flow problem, as presented in [Kocuk et al. Strong SOCP relaxations for the optimal power flow problem](https://doi.org/10.1287/opre.2016.1489). Connections are considered as power lines whereas electrical buses are represented by nodes. A new [physics\_type](@ref) is introduced which must be used to activate the optimal AC power flow. The formulation works for radial grids, as looped grids would make the problem non-convex.
 
 #### [Reactive power balance](@id constraint_nodal_reactive_balance)
 
@@ -273,7 +273,7 @@ Limiting constraint for reactive power flow is needed if the line is considered 
 
 @@add_constraint_unit_flow_capacity_reactive!
 
-#### [Setting the capability region of a generator]@id constraint_unit_pq_capability)
+#### [Setting the capability region of a generator](@id constraint_unit_pq_capability)
 
 @@add_constraint_unit_pq_capability!
 
