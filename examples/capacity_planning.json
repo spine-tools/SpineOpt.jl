@@ -1712,11 +1712,6 @@
         ],
         [
             "output",
-            "mp_objective_lowerbound",
-            null
-        ],
-        [
-            "output",
             "node_injection",
             null
         ],
@@ -2967,13 +2962,6 @@
             "mga_objective",
             "output_type",
             "objective",
-            "Base"
-        ],
-        [
-            "output",
-            "mp_objective_lowerbound",
-            "output_type",
-            "variable",
             "Base"
         ],
         [
